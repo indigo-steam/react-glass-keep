@@ -196,6 +196,7 @@ Detalles y herramientas disponibles: [`mcp/README.md`](../mcp/README.md).
 | Rotar la credencial del MCP | En la app generá otra secret key; reconfigurá con `install-hermes-user.sh` |
 | Actualizar la app | `git pull && docker build -t indigo-notes:local .` + recrear el contenedor |
 | Actualizar Hermes | `docker pull nousresearch/hermes-agent:latest` + `docker rm -f hermes-u1` + `./deploy/install-hermes-user.sh 1` |
+| Limpieza de Docker | Nunca corras `docker system prune -a` sin `--filter "label!=glass-keep.keep=true"`: el contenedor Hermes está etiquetado y debe sobrevivir. Los datos igual viven en `~/hermes-users/<id>` |
 | Memoria del agente | Archivo `~/hermes-users/<id>/memories/MEMORY.md` (por usuario) |
 
 ## Seguridad (resumen)
@@ -212,7 +213,7 @@ Detalles y herramientas disponibles: [`mcp/README.md`](../mcp/README.md).
 | Síntoma | Causa probable / solución |
 |---|---|
 | 404 de nginx | Estás entrando por otro host (IP o dominio sin config). Usá el `server_name` configurado |
-| "El asistente no está disponible" (503) | Hermes arrancando (esperá ~30 s) o contenedor caído: `docker logs hermes-u1` |
+| "El asistente no está disponible" (503) | Hermes arrancando (esperá ~30 s), contenedor eliminado o caído. Revisá `docker ps -a \| grep hermes-u1`; si no existe, recreá con `./deploy/install-hermes-user.sh 1` (con `sudo` si el directorio ya pertenece al UID 10000). Logs: `docker logs hermes-u1` |
 | 409 "Configurá tu API key" | Falta guardar la API key del LLM en Configuración |
 | El asistente no responde en el móvil | Cerrá la PWA por completo y reabrí (el service worker se actualiza solo desde entonces) |
 | El waker no responde desde la app | Token distinto entre `hermes-waker.env` y el env-file de la app; o ufw bloqueando el 8099 |

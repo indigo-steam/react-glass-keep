@@ -49,6 +49,7 @@ if docker ps -a --format '{{.Names}}' | grep -qx "$CONTAINER"; then
 else
   echo "==> Creando contenedor $CONTAINER"
   docker run -d --name "$CONTAINER" --restart unless-stopped \
+    --label glass-keep.keep=true \
     --network "$NETWORK" \
     --memory "${HERMES_MEMORY:-1200m}" \
     -v "$INSTANCE_DIR:/opt/data" \
