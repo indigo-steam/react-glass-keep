@@ -40,7 +40,7 @@ if not TOKEN:
 SAFE_KEY = re.compile(r"^[A-Za-z0-9_.\-]{8,200}$")
 SAFE_MODEL = re.compile(r"^[A-Za-z0-9_.\-:/]{1,120}$")
 SAFE_BASE_URL = re.compile(r"^https?://[A-Za-z0-9.\-]+(:\d{1,5})?(/[A-Za-z0-9._\-/]*)?$")
-PROVIDERS = {"openrouter", "custom"}
+PROVIDERS = {"openrouter", "opencode-go", "custom"}
 
 
 def docker(args, stdin=None):
@@ -84,8 +84,12 @@ def apply_llm(id_str, payload):
     if provider == "custom":
         if not base_url or not SAFE_BASE_URL.match(base_url):
             return 400, {"error": "invalid base_url"}
-    else:
+    elif provider == "openrouter":
         base_url = "https://openrouter.ai/api/v1"
+    else:
+        # Hermes has a native OpenCode Go provider; it knows the endpoint and
+        # sends the x-opencode-session header required by the service.
+        base_url = ""
 
     status = status_of(name)
     if status == "missing":
@@ -101,7 +105,10 @@ def apply_llm(id_str, payload):
         if status_of(name) != "running":
             return 500, {"error": f"{name} did not reach running state"}
 
-    env_var = "OPENROUTER_API_KEY" if provider == "openrouter" else "OPENAI_API_KEY"
+    env_var = {
+        "openrouter": "OPENROUTER_API_KEY",
+        "opencode-go": "OPENCODE_GO_API_KEY",
+    }.get(provider, "OPENAI_API_KEY")
     env_result = set_env_var(name, env_var, api_key)
     if env_result.returncode != 0:
         return 500, {"error": (env_result.stderr or "env write failed").strip()[:300]}
@@ -110,10 +117,14 @@ def apply_llm(id_str, payload):
         if base_result.returncode != 0:
             return 500, {"error": (base_result.stderr or "base_url write failed").strip()[:300]}
 
-    for key, value in (
-        ("model.provider", provider),
-        ("model.base_url", base_url),
-    ):
+    config = [("model.provider", provider)]
+    if provider == "opencode-go":
+        # A stale base_url from a previous provider would override the native
+        # OpenCode Go endpoint, so remove it.
+        docker(["exec", name, "hermes", "config", "unset", "model.base_url"])
+    else:
+        config.append(("model.base_url", base_url))
+    for key, value in config:
         res = docker(["exec", name, "hermes", "config", "set", key, value])
         if res.returncode != 0:
             return 500, {"error": (res.stderr or res.stdout or f"config set {key} failed").strip()[:300]}
@@ -127,7 +138,7 @@ def apply_llm(id_str, payload):
         "ok": True,
         "id": id_str,
         "name": name,
-        "applied": {"provider": provider, "model": model or None, "base_url": base_url},
+        "applied": {"provider": provider, "model": model or None, "base_url": base_url or None},
     }
 
 

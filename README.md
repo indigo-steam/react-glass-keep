@@ -37,8 +37,9 @@ A sleek, Keep-style notes app with Markdown, checklists, images, tag chips, colo
 * **Private AI Assistant (per-user agent + BYOK)** ✅ NEW
   * **One Hermes agent per user** — each account gets its own isolated agent instance
     (separate container, memory and credentials); no shared multi-tenant memory.
-  * **Your own API key (BYOK)** — connect OpenRouter or any OpenAI-compatible endpoint from
-    the app UI; keys are stored **encrypted at rest** (AES-256-GCM) and never reach the browser.
+  * **Your own API key (BYOK)** — connect OpenRouter, OpenCode Go, or any OpenAI-compatible
+    endpoint from the app UI; keys are stored **encrypted at rest** (AES-256-GCM) and never
+    reach the browser.
   * **Note-aware via MCP** — the agent reads/writes your notes through the GlassKeep MCP
     (search, read, create, update, archive); it never touches the database directly.
   * **Durable memory** — instructions you give ("when I tell you the mileage, update note X")
@@ -137,7 +138,7 @@ A sleek, Keep-style notes app with Markdown, checklists, images, tag chips, colo
 * **Node.js 22+** and npm (Node 18 is EOL; the Docker image uses Node 22)
 * **Docker** & Docker Compose (for the AI assistant stack too)
 * SQLite is embedded (no external DB needed)
-* Optional: an LLM API key (OpenRouter or any OpenAI-compatible endpoint) for the assistant
+* Optional: an LLM API key (OpenRouter, OpenCode Go, or any OpenAI-compatible endpoint) for the assistant
 
 ---
 
@@ -366,8 +367,8 @@ docker compose up -d --build
     your assistant is configured). Type a question and hit the **send arrow** (or Enter).
   * **Per-user agent**: answers come from *your* Hermes agent using *your* notes via the MCP,
     with streaming responses and durable memory.
-  * **Configure it in-app**: Settings → **AI Assistant: provider & API key** (OpenRouter or
-    any OpenAI-compatible endpoint; key stored encrypted).
+  * **Configure it in-app**: Settings → **AI Assistant: provider & API key** (OpenRouter,
+    OpenCode Go, or any OpenAI-compatible endpoint; key stored encrypted).
 
 * **Export / Import**
 

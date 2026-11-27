@@ -1775,6 +1775,11 @@ function SettingsPanel({ open, onClose, dark, onExportAll, onImportAll, onImport
   const [assistantModel, setAssistantModel] = useState('');
   const [assistantBaseUrl, setAssistantBaseUrl] = useState('');
   const currentLanguage = (i18n?.resolvedLanguage || i18n?.language || 'en').split('-')[0];
+  const assistantProviderLabel = (provider) => {
+    if (provider === 'custom') return t('settings.assistantProviderCustom');
+    if (provider === 'opencode-go') return 'OpenCode Go';
+    return 'OpenRouter';
+  };
 
   const inputClass = `mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${dark ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 placeholder-gray-400'}`;
   const btnPrimary = 'px-3 py-1.5 rounded-lg text-sm bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50';
@@ -1894,7 +1899,7 @@ function SettingsPanel({ open, onClose, dark, onExportAll, onImportAll, onImport
                     <div className="text-sm text-gray-500">
                       {assistantCreds?.llm_key_last4
                         ? t('settings.assistantConfiguredWith', {
-                            provider: assistantCreds.provider === 'custom' ? t('settings.assistantProviderCustom') : 'OpenRouter',
+                            provider: assistantProviderLabel(assistantCreds.provider),
                             model: assistantCreds.model || t('settings.assistantDefaultModel'),
                             last4: assistantCreds.llm_key_last4,
                           })
@@ -1907,7 +1912,13 @@ function SettingsPanel({ open, onClose, dark, onExportAll, onImportAll, onImport
                         <button
                           type="button"
                           onClick={() => {
-                            setAssistantProvider(assistantCreds.provider === 'custom' ? 'custom' : 'openrouter');
+                            setAssistantProvider(
+                              assistantCreds.provider === 'custom'
+                                ? 'custom'
+                                : assistantCreds.provider === 'opencode-go'
+                                  ? 'opencode-go'
+                                  : 'openrouter'
+                            );
                             setAssistantModel(assistantCreds.model || '');
                             setAssistantBaseUrl(assistantCreds.base_url || '');
                             setAssistantApiKey('');
@@ -1951,6 +1962,7 @@ function SettingsPanel({ open, onClose, dark, onExportAll, onImportAll, onImport
                           className={inputClass}
                         >
                           <option value="openrouter">OpenRouter</option>
+                          <option value="opencode-go">OpenCode Go</option>
                           <option value="custom">{t('settings.assistantProviderCustom')}</option>
                         </select>
                       </label>
@@ -1959,7 +1971,7 @@ function SettingsPanel({ open, onClose, dark, onExportAll, onImportAll, onImport
                         <input
                           value={assistantModel}
                           onChange={(e) => setAssistantModel(e.target.value)}
-                          placeholder="google/gemini-3-flash-preview"
+                          placeholder={assistantProvider === 'opencode-go' ? 'deepseek-v4.1-flash' : 'google/gemini-3-flash-preview'}
                           className={inputClass}
                         />
                       </label>

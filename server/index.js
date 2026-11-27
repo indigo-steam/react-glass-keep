@@ -174,7 +174,7 @@ CREATE INDEX IF NOT EXISTS idx_api_keys_prefix ON api_keys(key_prefix);
 
 CREATE TABLE IF NOT EXISTS user_secrets (
   user_id INTEGER PRIMARY KEY,
-  llm_provider TEXT,               -- "openrouter" | "custom"
+  llm_provider TEXT,               -- "openrouter" | "opencode-go" | "custom"
   llm_base_url TEXT,               -- for custom OpenAI-compatible endpoints
   llm_model TEXT,
   llm_key_enc TEXT,                -- AES-256-GCM payload (iv.tag.data, base64)
@@ -1323,7 +1323,9 @@ async function validateLlmKey({ provider, apiKey, baseUrl }) {
   const modelsUrl =
     provider === "openrouter"
       ? "https://openrouter.ai/api/v1/models"
-      : `${String(baseUrl).replace(/\/+$/, "")}/models`;
+      : provider === "opencode-go"
+        ? "https://opencode.ai/inference/go/v1/models"
+        : `${String(baseUrl).replace(/\/+$/, "")}/models`;
   try {
     const res = await fetch(modelsUrl, {
       headers: { Authorization: `Bearer ${apiKey}` },
@@ -1346,12 +1348,9 @@ app.put("/api/assistant/credentials", auth, async (req, res) => {
   if (req.apiKey) {
     return res.status(403).json({ error: "Use a session token to manage credentials." });
   }
-  const provider =
-    req.body?.provider === "custom"
-      ? "custom"
-      : req.body?.provider === "openrouter"
-        ? "openrouter"
-        : null;
+  const provider = ["openrouter", "opencode-go", "custom"].includes(req.body?.provider)
+    ? req.body.provider
+    : null;
   let apiKey = typeof req.body?.api_key === "string" ? req.body.api_key.trim() : "";
   if (!apiKey) {
     // Allow model/provider changes without re-entering the key
@@ -1367,7 +1366,9 @@ app.put("/api/assistant/credentials", auth, async (req, res) => {
   const baseUrl = typeof req.body?.base_url === "string" ? req.body.base_url.trim() : "";
   const model =
     typeof req.body?.model === "string" ? req.body.model.trim().slice(0, 120) : "";
-  if (!provider) return res.status(400).json({ error: "provider debe ser 'openrouter' o 'custom'." });
+  if (!provider) {
+    return res.status(400).json({ error: "provider debe ser 'openrouter', 'opencode-go' o 'custom'." });
+  }
   if (!apiKey || apiKey.length < 8) return res.status(400).json({ error: "API key inválida." });
   if (provider === "custom" && !/^https?:\/\//i.test(baseUrl)) {
     return res.status(400).json({ error: "base_url requerida para provider 'custom'." });

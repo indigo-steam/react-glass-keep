@@ -18,8 +18,8 @@ Host: hermes-waker (systemd) arranca/apaga contenedores Hermes on-demand
 - Linux con **Docker** (probado en VPS de 1 vCPU / 2 GB+; ~270–340 MB de RAM por asistente activo)
 - **openssl** y **bash**
 - Dominio + HTTPS recomendado (nginx/caddy) para la PWA
-- Una **API key de LLM**: [OpenRouter](https://openrouter.ai/keys) o cualquier endpoint
-  OpenAI-compatible (OpenAI, DeepSeek, Groq, etc.)
+- Una **API key de LLM**: [OpenRouter](https://openrouter.ai/keys), **OpenCode Go**
+  (suscripción de OpenCode) o cualquier endpoint OpenAI-compatible (OpenAI, DeepSeek, Groq, etc.)
 - Opcional para desarrollo local: Node.js 22+
 
 ## Parte 0 — Clonar
@@ -149,8 +149,9 @@ Qué hace el script:
 ```
 
 2. En la app: **Configuración → "AI Assistant: provider & API key"**:
-   - Proveedor: **OpenRouter** (o Custom OpenAI-compatible + base URL)
-   - Pegá tu API key y (opcional) el modelo, por ej. `google/gemini-3-flash-preview`
+   - Proveedor: **OpenRouter**, **OpenCode Go** o **Custom** (OpenAI-compatible + base URL)
+   - Pegá tu API key y el modelo, por ej. `google/gemini-3-flash-preview` (OpenRouter)
+     o `deepseek-v4.1-flash` (OpenCode Go)
    - Guardar: valida la key contra el proveedor, la guarda **cifrada (AES-256-GCM)** y la
      aplica a tu instancia Hermes automáticamente (vía waker).
 
