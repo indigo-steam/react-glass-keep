@@ -2384,16 +2384,29 @@ app.patch("/api/calendar/events/:id", auth, async (req, res) => {
     if (summary !== undefined) payload.summary = summary;
     if (description !== undefined) payload.description = description;
     if (start !== undefined || end !== undefined) {
+      let existing = null;
+      if (start === undefined || end === undefined) {
+        existing = await googleCalendarFetch(
+          req.user.id,
+          `/calendars/primary/events/${encodeURIComponent(id)}`
+        );
+      }
+      const effectiveStart =
+        start !== undefined ? start : existing.start?.dateTime || existing.start?.date;
+      const effectiveEnd =
+        end !== undefined ? end : existing.end?.dateTime || existing.end?.date;
       const event = buildCalendarEvent(
         summary || "(sin título)",
-        start || new Date().toISOString(),
-        end,
+        effectiveStart,
+        effectiveEnd,
         description || "",
         reminders
       );
       payload.start = event.start;
       payload.end = event.end;
-      payload.reminders = event.reminders;
+      if (reminders !== undefined || !existing || !existing.reminders) {
+        payload.reminders = event.reminders;
+      }
       if (summary === undefined) delete payload.summary;
       if (description === undefined) delete payload.description;
     } else if (reminders !== undefined) {
